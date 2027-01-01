@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>寂静之所 Silent Sanctum</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/journal.css" />
+  <link rel="stylesheet" href="css/prologue.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- 主页 -->
+    <section id="screen-title" class="screen active" aria-labelledby="home-title">
+      <img class="home-art" src="assets/title-oath-gate-refined.webp" alt="" width="1672" height="941" fetchpriority="high">
+      <div class="home-lantern-light" aria-hidden="true"></div>
+      <div class="home-shade" aria-hidden="true"></div>
+      <div class="home-scroll">
+        <div class="home-shell">
+          <div class="home-intro">
+            <div class="home-engraving" aria-hidden="true"><i></i></div>
+            <h1 id="home-title" class="home-title">寂静之所</h1>
+            <p class="home-subtitle" lang="en">Silent Sanctum</p>
+            <p class="home-story">低语谷正在失去声音。<br>想要带它回来，先让誓门听见你的来意。</p>
+
+            <div class="home-entry" role="group" aria-label="旅程">
+              <p id="title-hero-badge" class="home-save hidden"></p>
+              <button type="button" id="btn-start" class="home-main">踏入圣所</button>
+              <button type="button" id="btn-continue" class="home-secondary hidden" aria-describedby="title-hero-badge">继续旅程</button>
+              <button type="button" id="btn-new-journey" class="home-secondary home-restart hidden" title="以新名字重新开局">重新开始</button>
+            </div>
+            <nav class="home-utilities" aria-label="游戏菜单">
+              <button type="button" id="btn-title-more" class="home-link"><span aria-hidden="true">⚙</span> 主页设置</button>
+            </nav>
+            <button type="button" id="btn-title-bgm" class="title-bgm-btn is-muted" aria-pressed="false" aria-label="开启音乐" title="音乐未开启（点击开启恢弘配乐）">
+              <svg class="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <svg class="icon-sound-off" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 角色主页：进入游戏后与「地图界面」平级的旅人档案与功能面板 -->
+    <section id="screen-home" class="screen">
+      <div class="home-ambience" aria-hidden="true"></div>
+      <div class="role-shell">
+        <header class="home-topbar">
+          <div class="home-brand">
+            <span class="home-crest" aria-hidden="true">✦</span>
+            <div>
+              <div class="home-eyebrow">TRAVELER SANCTUM · 旅人档案</div>
+              <h2>角色主页</h2>
+            </div>
+          </div>
+          <nav class="home-switch" aria-label="游戏主界面切换">
+            <button type="button" id="btn-home-tab-map" class="home-switch-tab" title="切到地图界面（五张地图选关，快捷键 H 或 Esc）">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3V6z"/><path d="M9 3v15M15 6v15"/></svg>
+              <span>地图</span>
+            </button>
+            <span class="home-switch-tab active" aria-current="page">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+              <span>角色主页</span>
+            </span>
+          </nav>
+          <div class="home-top-actions">
+            <button id="btn-home-play" class="home-btn home-btn-gold" title="回到刚才正在玩的关卡继续探索">继续闯关</button>
+            <button id="btn-home-back" class="home-btn home-btn-ghost" title="保存旅程并返回游戏封面">返回封面</button>
+          </div>
+        </header>
+
+        <div class="home-body">
+          <aside class="home-hero-card">
+            <i class="home-hero-corner tl"></i><i class="home-hero-corner tr"></i>
+            <i class="home-hero-corner bl"></i><i class="home-hero-corner br"></i>
+            <div class="home-hero-tag">✦ 当前旅人 ✦</div>
+            <div class="home-avatar-frame" role="button" tabindex="0" title="点击放大查看立绘" aria-label="点击放大查看旅人立绘">
+              <span class="home-avatar-halo" aria-hidden="true">✦</span>
+              <canvas id="title-role-avatar" width="192" height="288" role="img" aria-label="当前旅人的装扮"></canvas>
+            </div>
+            <div class="home-hero-nameplate">
+              <b id="home-hero-name">旅人</b>
+              <span id="home-hero-sub">第1层 · 誓门前庭</span>
+            </div>
+            <div id="home-hero-bars" class="home-hero-bars">
+              <div class="home-stat-row">
+                <span class="home-stat-label">圣所试炼</span>
+                <div class="home-stat-track"><i id="home-bar-clear"></i></div>
+                <b id="home-stat-clear">0 / 5</b>
+              </div>
+              <div class="home-stat-row">
+                <span class="home-stat-label">图鉴点亮</span>
+                <div class="home-stat-track codex"><i id="home-bar-codex"></i></div>
+                <b id="home-stat-codex">0 / 77</b>
+              </div>
+            </div>
+          </aside>
+
+          <div class="home-hub-panel">
+            <div class="home-hub-head">
+              <div>
+                <h3>旅人行囊与记录</h3>
+                </div>
+            </div>
+            <div class="home-menu-grid">
+              <button id="btn-title-wardrobe" class="home-opt-btn">
+                <span class="home-opt-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l4 3 4-3 4 5-3 2v10H7V11L4 9l4-5z"/><path d="M12 7v14"/></svg></span>
+                <span class="home-opt-text"><b>角色衣橱</b><small>更换斗篷、帽饰与随身外观（C）</small></span>
+                <span class="home-opt-arrow" aria-hidden="true">›</span>
+              </button>
+              <button id="btn-title-codex" class="home-opt-btn">
+                <span class="home-opt-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5c3-1.5 6-1.5 9 0 3-1.5 6-1.5 9 0v14c-3-1.5-6-1.5-9 0-3-1.5-6-1.5-9 0V5z"/><path d="M12 5v14"/></svg></span>
+                <span class="home-opt-text"><b>圣所图鉴</b><small>道具来历与故事收集（K）</small></span>
+                <span class="home-opt-arrow" aria-hidden="true">›</span>
+              </button>
+              <button id="btn-title-ach" class="home-opt-btn">
+                <span class="home-opt-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="15.5" r="5.5"/><path d="M8 2l2 7M16 2l-2 7M5 2h14"/><path d="M12 13l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.9-1.6.9.3-1.7-1.2-1.2 1.7-.2.8-1.6z"/></svg></span>
+                <span class="home-opt-text"><b>成就勋章</b><small>旅程荣耀与里程碑记录（L）</small></span>
+                <span class="home-opt-arrow" aria-hidden="true">›</span>
+              </button>
+              <button id="btn-home-bag" class="home-opt-btn">
+                <span class="home-opt-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l2 4v9H4v-9l2-4z"/><path d="M9 8V5a3 3 0 016 0v3M4 13h16"/><path d="M10 12h4v3h-4z"/></svg></span>
+                <span class="home-opt-text"><b>旅人行囊</b><small>背包物品与快捷位管理（B）</small></span>
+                <span class="home-opt-arrow" aria-hidden="true">›</span>
+              </button>
+              <button id="btn-home-ledger" class="home-opt-btn">
+                <span class="home-opt-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h10l3 3v15H6V3z"/><path d="M9 8h7M9 12h7M9 16h4"/><path d="M16 3v3h3"/></svg></span>
+                <span class="home-opt-text"><b>旅人手记</b><small>线索记录与剧情回顾（J）</small></span>
+                <span class="home-opt-arrow" aria-hidden="true">›</span>
+              </button>
+              <button id="btn-title-film" class="home-opt-btn">
+                <span class="home-opt-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M3 15h18M7 5v14M17 5v14"/></svg></span>
+                <span class="home-opt-text"><b>回响序章</b><small>重温开场故事与分镜动画</small></span>
+                <span class="home-opt-arrow" aria-hidden="true">›</span>
+              </button>
+              <button id="btn-title-help" class="home-opt-btn">
+                <span class="home-opt-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 115 0c0 1.8-2.5 2-2.5 4"/><circle cx="12" cy="17" r=".8" fill="currentColor"/></svg></span>
+                <span class="home-opt-text"><b>玩法说明</b><small>交谈判定、物品与操作指引</small></span>
+                <span class="home-opt-arrow" aria-hidden="true">›</span>
+              </button>
+              <button id="btn-title-settings" class="home-opt-btn">
+                <span class="home-opt-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></span>
+                <span class="home-opt-text"><b>系统设置</b><small>音量、旅人改名与判定模式</small></span>
+                <span class="home-opt-arrow" aria-hidden="true">›</span>
+              </button>
+            </div>
+            <div class="home-hub-foot">
+              <span><kbd>H</kbd> 或 <kbd>Esc</kbd> 切回「地图」界面</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 起名页 -->
+    <section id="screen-name" class="screen">
+      <div class="name-bg"></div>
+      <div class="parchment-card name-card">
+        <div class="name-top">
+          <canvas id="clerk-preview" width="96" height="112"></canvas>
+          <div>
+            <div class="eyebrow">第一幕 · 誓门前庭</div>
+            <h2>在簿子上写下你的名字</h2>
+            <p class="name-desc">低语谷的人正在忘记名字。<br />书记员的笔尖悬在纸上，等着你先把「自己是谁」说清楚。</p>
+          </div>
+        </div>
+        <label class="field-label">你的名字（将用于对话、回声石与结局）</label>
+        <div class="name-input-row">
+          <input id="input-player-name" type="text" maxlength="10" value="莱拉" placeholder="输入 1～10 个字" />
+          <button id="btn-random-name" class="btn" title="随机一个名字">🎲 换一个</button>
+        </div>
+        <div id="preset-names" class="preset-names"></div>
+        <div id="name-err" class="form-err"></div>
+        <div class="row-end gap-12">
+          <button id="btn-name-cancel" class="btn">返回</button>
+          <button id="btn-name-confirm" class="btn btn-gold btn-lg">写下名字，前往圣所</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 地图选择页 -->
+    <section id="screen-mapselect" class="screen">
+      <div class="page-head">
+        <div class="row gap-12">
+          <button id="btn-ms-back" class="btn btn-gold hidden" title="回到刚才的位置 (Esc)">← 返回闯关</button>
+          <div>
+            <div class="eyebrow">圣所五层 · 选关</div>
+            <h2>选择要前往的层域</h2>
+          </div>
+        </div>
+        <div class="row gap-10">
+          <button type="button" id="btn-ms-tab-role" class="btn" title="角色主页（H）">角色主页</button>
+          <button id="btn-ms-films" class="btn">回响录</button>
+          <button id="btn-ms-wardrobe" class="btn">衣橱</button>
+          <button id="btn-ms-codex" class="btn">图鉴</button>
+          <button id="btn-ms-ach" class="btn">成就</button>
+          <button id="btn-ms-home" class="btn">返回主页</button>
+        </div>
+      </div>
+      <div class="progress-banner">
+        <label id="ms-hero-label">旅人姓名
+          <input id="ms-player-name" type="text" maxlength="10" autocomplete="off" title="输入 1～10 个字，按回车或点别处保存" />
+        </label>
+        <div class="bar-track"><div id="ms-progress-bar" class="bar-fill"></div></div>
+        <span id="ms-progress-text">0 / 5 层已通关</span>
+      </div>
+      <div id="map-cards" class="map-cards"></div>
+    </section>
+
+    <!-- 闯关主界面 -->
+    <section id="screen-play" class="screen">
+      <header class="hud-top">
+        <div class="hud-left">
+          <span id="hud-map-badge" class="map-badge">第一层</span>
+          <div>
+            <div id="hud-map-name" class="hud-map-name">誓门前庭</div>
+            <div id="hud-player-name" class="hud-player-name" title="点击修改名字">旅人</div>
+          </div>
+        </div>
+        <div id="hud-main-goal" class="hud-main-goal">目标</div>
+        <div class="hud-actions">
+          <button id="btn-hud-bag" class="btn btn-sm" title="背包 (B)">背包 <kbd>B</kbd></button>
+          <button id="btn-hud-wardrobe" class="btn btn-sm" title="衣橱 (C)">衣橱 <kbd>C</kbd></button>
+          <button id="btn-hud-ledger" class="btn btn-sm" title="旅人手记 (J)">手记 <kbd>J</kbd></button>
+          <button id="btn-hud-codex" class="btn btn-sm" title="图鉴 (K)">图鉴 <kbd>K</kbd></button>
+          <button id="btn-hud-ach" class="btn btn-sm" title="成就 (L)">成就 <kbd>L</kbd></button>
+          <button id="btn-hud-auto" class="btn btn-sm btn-auto">替我闯关</button>
+          <button id="btn-hud-map" class="btn btn-sm">地图</button>
+          <button id="btn-hud-settings" class="btn btn-sm btn-icon" title="设置">⚙</button>
+        </div>
+      </header>
+      <div class="play-body">
+        <div class="stage-wrap">
+          <canvas id="game-canvas" width="960" height="640"></canvas>
+          <div id="stage-banner" class="stage-banner hidden"></div>
+          <aside class="play-map-sidebar" aria-label="小地图和任务">
+            <figure class="play-minimap" aria-label="小地图">
+              <div class="play-minimap-terrain">
+                <canvas id="play-minimap-canvas" role="img" aria-label="本层地形"></canvas>
+                <div id="play-minimap-pins"></div>
+                <span id="play-minimap-player" aria-hidden="true"></span>
+              </div>
+            </figure>
+            <div class="play-quests">
+              <div class="play-quest-tabs" role="tablist" aria-label="任务线">
+                <button type="button" role="tab" id="play-quest-main-tab" aria-selected="true" aria-controls="play-quest-main">主线任务</button>
+                <button type="button" role="tab" id="play-quest-hidden-tab" aria-selected="false" aria-controls="play-quest-hidden" tabindex="-1">隐藏任务</button>
+              </div>
+              <section class="play-quest-track" id="play-quest-main" role="tabpanel" aria-labelledby="play-quest-main-tab" tabindex="0"></section>
+              <section class="play-quest-track" id="play-quest-hidden" role="tabpanel" aria-labelledby="play-quest-hidden-tab" tabindex="0" hidden></section>
+            </div>
+          </aside>
+        </div>
+      </div>
+      <footer class="quick-dock">
+        <span><kbd>WASD</kbd> 移动</span>
+        <div class="quick-dock-items">
+          <span id="quick-slots-label">快捷键</span>
+          <div id="quick-slots" class="quick-slots" role="group" aria-labelledby="quick-slots-label"></div>
+        </div>
+        <span><kbd>E</kbd> 交谈 · 调查</span>
+      </footer>
+    </section>
+
+    <!-- 独立于 .screen，让云幕后面的地图、结算页或回响录可以提前绘制。 -->
+    <section id="screen-intro" role="dialog" aria-modal="true" aria-labelledby="film-label" hidden>
+      <div class="film">
+        <div class="film-frame"><canvas id="film-art" width="1280" height="720" aria-hidden="true"></canvas></div>
+        <header>
+          <div id="film-label"><span id="film-chapter"></span><span id="film-title"></span></div>
+          <button type="button" id="btn-intro-go" class="film-ctrl" title="跳过本段（Esc）" aria-label="跳过本段（Esc）"><span>跳过</span><svg class="film-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </header>
+        <!-- 隐藏保留切镜节点供键盘与旧自动化脚本调用，界面不显示上一镜/下一镜按钮。 -->
+        <button type="button" id="film-prev" hidden tabindex="-1" aria-hidden="true"></button>
+        <button type="button" id="film-next" hidden tabindex="-1" aria-hidden="true"></button>
+        <div class="film-bottom-controls" role="group" aria-label="剧情播放控制">
+          <button type="button" id="film-pause" class="film-ctrl" aria-label="暂停" title="暂停（空格或点击画面）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span id="film-pause-text">暂停</span></button>
+          <div class="film-right-controls">
+            <button type="button" id="film-bgm" class="film-ctrl film-bgm-btn is-muted" aria-label="配乐开关" title="配乐开关（点击静音 / 开启）">
+              <svg class="icon-sound-on" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <svg class="icon-sound-off" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+            <button type="button" id="film-speed" class="film-ctrl" aria-label="剧情倍速" title="剧情倍速（点击或按 S 键切换）"><span>倍速</span><b id="film-speed-val">1×</b></button>
+          </div>
+        </div>
+        <div class="film-caption" aria-live="polite" aria-atomic="true"><p id="film-text"></p></div>
+      </div>
+      <canvas id="film-cloud" width="400" height="225" aria-hidden="true" hidden></canvas>
+    </section>
+
+    <!-- 结局页 -->
+    <section id="screen-ending" class="screen">
+      <div id="ending-inner" class="ending-inner"></div>
+    </section>
+
+    <!-- 通用弹窗 -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+      <div id="modal-box" class="modal-box"></div>
+    </div>
+
+    <!-- 顶部横幅（获得物品 / 成就解锁）与普通浮层提示 -->
+    <div id="banner-container" class="banner-container"></div>
+    <div id="toast-container" class="toast-container"></div>
+  </div>
+
+  <script src="js/data_items.js"></script>
+  <script src="js/data_maps.js"></script>
+  <script src="js/data_texts.js"></script>
+  <script src="js/data_polish.js"></script>
+  <script src="js/personas.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/story_bgm.js"></script>
+  <script src="js/llm_client.js"></script>
+  <script src="js/echoes.js"></script>
+  <script src="js/investigation.js"></script>
+  <script src="js/finale.js"></script>
+  <script src="js/judge.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/map_cast.js"></script>
+  <script src="js/map_scenery.js"></script>
+  <script src="js/comic_script.js"></script>
+  <script src="js/prologue_art.js"></script>
+  <script src="js/prologue.js"></script>
+  <script src="js/systems.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/journal.js"></script>
+  <script src="js/quest_panel.js"></script>
+  <script src="js/ui_base.js"></script>
+  <script src="js/ui_dialogue.js"></script>
+  <script src="js/autoplay.js"></script>
+  <script src="js/boot.js"></script>
+</body>
+</html>

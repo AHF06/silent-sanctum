@@ -1,0 +1,11 @@
+# Local credentials
+deepseek-key.txt
+.env
+.env.*
+!.env.example
+
+# Local development state and browser profiles
+node_modules/
+.workbuddy/
+/tools/.chrome-profile-*/
+*.miora

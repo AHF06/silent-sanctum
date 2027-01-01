@@ -1,0 +1,43 @@
+/* 羊皮纸任务栏 */
+#guide-card {order:-1; padding:11px 12px; border-top:3px solid #9b7136; background:#efe4c9; color:#452f1d;}
+.guide-title,.guide-steps,.guide-select,.guide-context {display:flex;align-items:center;justify-content:space-between;gap:5px}
+.guide-title {font:700 16px var(--serif)}
+.guide-title small {font:600 12px var(--serif);color:#76522b}
+.guide-steps {margin:9px 0 10px;align-items:stretch;gap:3px}
+.guide-steps span {flex:1;min-width:0;text-align:center;padding-top:4px;border-top:4px solid #d8c5a0;font-size:11px;color:#806b52}
+.guide-steps span:last-child {flex-grow:1.32}
+.guide-steps .past {border-color:#557554;color:#395e3c}
+.guide-steps .now {border-color:#963f2f;color:#76440f;font-weight:bold}
+.guide-steps.advance .past {animation:guide-done .9s ease-out}
+.guide-focus {font-size:12px;line-height:1.55;color:#664a30}
+.guide-focus b {display:block;color:#36251a;font-size:15px;margin:2px 0}
+.guide-focus small {font-size:11px;color:#855925}
+.guide-nav,.guide-equip {color:#ffedbb;background:#45331f;border:1px solid #77532a;box-shadow:inset 0 0 0 2px #58412b;border-radius:1px;cursor:pointer;padding:7px;font-weight:bold}
+.guide-nav {width:100%;margin:8px 0 0;letter-spacing:1px}
+.guide-nav:hover,.guide-equip:hover {background:#694925}
+.guide-tip {font-size:11px;color:#72502b;margin-top:5px}
+.guide-select {margin-top:9px;font-size:12px;font-weight:600;border-top:1px solid #d7bd95;padding-top:7px}
+.guide-select select,#set-guide {border:1px solid #b79b6e;color:#422f1e;background:#fffaed;border-radius:1px;font-size:12px;padding:5px 3px;cursor:pointer}
+.guide-select select {flex:1;min-width:0}
+.guide-stats {display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:11px;color:#755530}
+#guide-ledger {background:none;border:none;color:#69451a;font:inherit;text-decoration:underline;cursor:pointer}
+.guide-context {font-size:12px;color:#673a0b;line-height:1.45;background:#f6ecd3;padding:5px 7px;border-radius:1px;border-left:3px solid #ae7716}
+.guide-equip {padding:4px 7px}
+.dlg-foot-row .btn.guide-pulse,.dock-right .drawer-item.guide-match {outline:2px solid #bf8317;outline-offset:-1px;animation:guide-halo 1.6s infinite alternate}
+@keyframes guide-halo {to {box-shadow:0 0 7px #d89018,inset 0 0 6px #ffda75}}
+@keyframes guide-done {from {background:#ffe282;transform:translateY(-2px)}}
+@media(max-height:790px) {
+  .side-panel {gap:6px;padding:7px}
+  #minimap {height:113px;max-width:190px}
+  .quick-slot {height:39px}
+  .side-box {padding:6px 9px}
+  #guide-card {padding:8px 10px}
+  .guide-steps {margin:6px 0}
+}
+@media(max-height:705px) {
+  .side-help {display:none}
+  #minimap {height:95px;max-width:154px}
+}
+@media(prefers-reduced-motion:reduce){
+  .guide-steps.advance .past,.dlg-foot-row .btn.guide-pulse,.dock-right .drawer-item.guide-match {animation:none}
+}

@@ -1,0 +1,201 @@
+/* 优先保持主画面居中，右侧留白不足时为小地图留出空间。 */
+.stage-wrap {
+  --map-gap: 12px;
+  --minimap-width: clamp(140px, 16cqw, 240px);
+  --scene-width: min(calc(100cqw - var(--minimap-width) - 3 * var(--map-gap)), calc((100cqh - 2 * var(--map-gap)) * var(--map-ratio, 1.5)));
+  --scene-left: clamp(var(--map-gap), calc((100cqw - var(--scene-width)) / 2), calc(100cqw - var(--scene-width) - var(--minimap-width) - 2 * var(--map-gap)));
+  padding: 0;
+}
+#game-canvas {
+  position: absolute;
+  top: 50%;
+  left: var(--scene-left);
+  width: var(--scene-width);
+  transform: translateY(-50%);
+}
+.stage-banner { left: calc(var(--scene-left) + var(--scene-width) / 2) }
+.play-map-sidebar {
+  position: absolute;
+  top: var(--map-gap);
+  left: calc(var(--scene-left) + var(--scene-width) + var(--map-gap));
+  width: var(--minimap-width);
+  max-height: calc(100cqh - 2 * var(--map-gap));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.play-minimap {
+  --minimap-player: #ffe48c;
+  --minimap-pending: #d3c4fa;
+  --minimap-complete: #8bdfaa;
+  flex: none;
+  margin: 0;
+  padding: 7px;
+  background: #2b2119;
+  border: 1px solid #96754f;
+  box-shadow: inset 0 0 0 1px #18120d, 3px 4px 0 #120c08a6;
+}
+.play-minimap-terrain { position: relative; overflow: hidden; border: 1px solid #6e5335 }
+#play-minimap-canvas { display: block; width: 100%; height: auto }
+.play-minimap-pin {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border: 1px solid #231913;
+  background: var(--minimap-pending);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.play-minimap-pin.completed {
+  background: var(--minimap-complete);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+#play-minimap-player {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #302014;
+  border-radius: 50%;
+  background: var(--minimap-player);
+  box-shadow: 0 0 0 1px #fff0be, 0 0 7px #ffc45b;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.play-quests {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  color: #f1e5ce;
+  background: #2b2119;
+  border: 1px solid #96754f;
+  box-shadow: inset 0 0 0 1px #18120d, 3px 4px 0 #120c08a6;
+  font: 13px/1.45 var(--serif);
+}
+.play-quest-tabs {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-bottom: 1px solid #8b6b4d88;
+}
+.play-quest-tabs button {
+  padding: 6px 2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: #211912;
+  color: #d5c3a7;
+  font: 700 12px/1.45 var(--serif);
+  cursor: pointer;
+}
+.play-quest-tabs button:hover { background: #3a2c21 }
+.play-quest-tabs button[aria-selected="true"] {
+  background: #3c2e22;
+  border-bottom-color: #dcb471;
+  color: #ffe1a6;
+}
+#play-quest-hidden-tab[aria-selected="true"] { border-bottom-color: #c4abd8; color: #ead7f2 }
+.play-quest-tabs button:focus-visible, .play-quest-track:focus-visible { outline: 2px solid #e3bd7e; outline-offset: -2px }
+.play-quest-track {
+  --quest-progress: #dcb471;
+  min-height: 0;
+  padding: 7px 8px 8px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #8c704e #211912;
+  accent-color: var(--quest-progress);
+}
+#play-quest-hidden { --quest-progress: #c4abd8 }
+.play-quest-total { margin: 0; color: #dbc5a0; font-size: 11px }
+.play-quest-meter {
+  display: block;
+  width: 100%;
+  height: 5px;
+  margin: 6px 0 5px;
+  appearance: none;
+  border: 0;
+  background: #574437;
+}
+.play-quest-meter::-webkit-progress-bar { background: #574437 }
+.play-quest-meter::-webkit-progress-value { background: var(--quest-progress) }
+.play-quest-meter::-moz-progress-bar { background: var(--quest-progress) }
+.play-quest-steps { margin: 0; padding: 0; list-style: none }
+.play-quest-step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 5px;
+  align-items: baseline;
+  padding: 5px 3px;
+  border-bottom: 1px solid #8b6b4d55;
+}
+.play-quest-step:last-child { border-bottom: none }
+.play-quest-step[data-state="current"] { background: #e8b46a14 }
+.play-quest-step[data-state="current"] .play-quest-action { color: #ffe1a6; font-weight: 700 }
+#play-quest-hidden .play-quest-step[data-state="current"] { background: #c4abd820 }
+#play-quest-hidden .play-quest-step[data-state="current"] .play-quest-action { color: #ecd9f7 }
+.play-quest-step[data-state="done"] .play-quest-status { color: #a1d8ad }
+.play-quest-action { margin: 0; overflow-wrap: anywhere }
+.play-quest-status { font-size: 10px; color: #cdba9d; white-space: nowrap }
+.play-quest-hint { grid-column: 1 / -1; margin: 0; font-size: 12px; color: #d5c3a7; overflow-wrap: anywhere }
+/* 弹窗关闭后自动恢复地图区域与小地图。 */
+#app:has(> #modal-overlay:not(.hidden)) .stage-wrap {
+  --minimap-width: 0px;
+  --scene-width: min(calc(100cqw - 2 * var(--map-gap)), calc((100cqh - 2 * var(--map-gap)) * var(--map-ratio, 1.5)));
+}
+#app:has(> #modal-overlay:not(.hidden)) .play-map-sidebar { display: none }
+.play-body.talking { padding-right:var(--talk-width, 350px) }
+.dock-right .dlg-dock-grid {align-items:stretch}
+.quick-dock {
+  display:flex; align-items:center; justify-content:center; flex:none; gap:22px; padding:5px 12px;
+  color:#e4d2ad; background:#2b2119; border-top:2px solid #96754f; font:12px var(--serif);
+}
+.quick-dock > span { width:115px; white-space:nowrap }
+.quick-dock > span:first-child { text-align:right }
+.quick-dock-items { display:flex; align-items:center; gap:8px; white-space:nowrap }
+.quick-dock .quick-slots { display:flex; gap:7px; margin:0; width:auto }
+.quick-dock .quick-slot { width:54px; height:36px; flex:none; display:grid; place-items:center; padding:0; cursor:pointer }
+.quick-dock .quick-slot canvas { width:29px;height:29px }
+.quick-dock .quick-slot.empty { background:#493b2c !important; border-color:#967d57 !important }
+.quick-dock .quick-slot.empty .qk-key { color:#d6be99 }
+.quick-dock .quick-slot:hover { border-color:#ebc271 !important }
+.hud-main-goal {font:600 15px var(--serif); letter-spacing:1.4px}
+.journal-book { width:min(700px,94vw); color:#432e1d }
+.journal-book .modal-body {padding:0;display:flex;flex-direction:column;min-height:0}
+.journal-tabs {display:flex;gap:3px;flex-wrap:wrap;padding:12px 18px 0;border-bottom:1px solid #70583d;background:#e5d5b5}
+.journal-tabs button {font:600 14px var(--serif);border:none;cursor:pointer;background:transparent;color:#664e31;padding:7px 12px}
+.journal-tabs button[aria-pressed=true] {background:#4c3827;color:#f8e7bc}
+.journal-tabs button:hover {text-decoration:underline}
+.journal-page {height:min(52vh,480px);overflow:auto;padding:22px 32px 28px;background:linear-gradient(90deg,#cfb991,#f5ebd6 4%,#faf1de 90%,#ede1c7)}
+.journal-page h3 {font:700 21px var(--serif);letter-spacing:3px;margin:0 0 13px;color:#733b29}
+.journal-page p {font:16px/1.9 var(--serif);text-indent:2em;margin:0 0 11px;padding-bottom:9px;border-bottom:1px solid #b19a734f}
+.journal-film-list {display:grid;gap:8px}
+.journal-film-item.btn {text-align:left;white-space:normal}
+.journal-film-item:disabled {opacity:.55;cursor:default}
+@media(min-width:1041px) {
+  .hud-top {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+  .hud-actions {justify-self:end}
+}
+@media(max-width:1040px) {
+  .hud-actions kbd { display:none }
+  .hud-main-goal {font-size:12px;letter-spacing:0}
+}
+@media(max-width:800px) {
+  .stage-wrap { --minimap-width: clamp(108px, 24cqw, 158px); --map-gap: 9px }
+  .hud-top {height:auto;min-height:50px;padding-block:5px;flex-wrap:wrap;gap:4px}
+  .hud-main-goal {min-width:160px}
+  .hud-actions {max-width:100%;flex-wrap:wrap}
+  .play-body.talking {padding-right:0}
+  .quick-dock > span {display:none}
+  .play-quest-tabs button {font-size:11px}
+  .play-quest-track {padding:6px 4px}
+  .play-quest-step {padding:4px 2px;font-size:11.5px}
+  .play-quest-hint {font-size:11px}
+}
+@media(max-height:660px) {
+  .quick-dock {padding:3px 0}
+  .quick-dock .quick-slot {height:31px}
+  .quick-dock .quick-slot canvas {width:25px;height:25px}
+}
+@media(max-width:380px) {
+  .quick-dock .quick-slots {gap:5px}
+  .quick-dock .quick-slot {width:13vw}
+}

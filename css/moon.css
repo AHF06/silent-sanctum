@@ -1,0 +1,114 @@
+/* 月夜主题。画面与提交版共用月夜封面、深靛面板和暖金色。 */
+:root {
+  color-scheme:dark;
+  --gold:#f2ce84; --gold-light:#ffe4a4; --light:#fff0cc; --pale:#b9ccc9;
+  --line:#c3ab7466; --panel:#101e2d; --surface:#182e41; --night:#081524;
+  --ink:#f9efd9; --ink-soft:var(--pale); --wood:var(--gold);
+  --good:#9de1b1; --danger:#ffaca2; --purple:#d8b7ff; --purple-bg:#33284b;
+}
+body,#screen-play{background:#06111f}
+.btn,.hud-actions .btn,.guide-nav,.guide-equip,.tab-btn,.preset-chip {
+  background:#102337ed; color:var(--ink); border:1px solid var(--line); border-radius:4px;
+  box-shadow:none; letter-spacing:.04em; transition:.18s;
+}
+.btn:hover:enabled,.guide-nav:hover,.guide-equip:hover,.preset-chip:hover,.tab-btn:hover,.auto-opt-card:hover {
+  background:#243c4c;color:var(--light);border-color:var(--gold);box-shadow:0 0 16px #edcd7f1c;filter:none;
+}
+.btn-gold,.preset-chip.active {
+  background:linear-gradient(#ffdf92,#e8b466);border-color:#ffe4a4;
+  box-shadow:inset 0 0 0 2px #67441844,0 3px 0 #855232;color:#2b2020;
+}
+.btn.btn-gold:hover:enabled{background:#ffebad;color:#372621}
+.btn-danger{color:var(--danger)}
+.btn-purple,.tag-purple,.dlg-emotion-tag{background:var(--purple-bg);color:var(--purple)}
+kbd{background:#ffffff0d;border-color:#bdd8ec44}
+#screen-title{background:linear-gradient(90deg,#030c1cc9,transparent 63%),url('../assets/moon.png') center/cover;overflow-y:auto}
+.title-vignette{display:none}
+.title-wrap{justify-content:flex-start;padding:20px 5vw 20px 9vw}
+.title-card{width:max-content;text-align:left;max-width:85vw;padding:0;background:none;border:0;outline:none;box-shadow:none;text-shadow:0 3px 9px #000}
+.title-crest{font:clamp(11px,1.08vw,18px) var(--serif);letter-spacing:.16em}
+.game-title{font-size:clamp(53px,min(6.5vw,12vh),116px);line-height:1.35;letter-spacing:.12em;text-shadow:0 4px 0 #9a642d,0 8px 20px #050d1a;color:var(--light)}
+.title-rule{gap:16px;letter-spacing:.35em;font:clamp(16px,1.6vw,26px) var(--serif);margin:5px 0 20px}
+.title-rule span,.title-rule span:last-child{flex:1;background:linear-gradient(90deg,transparent,var(--gold))}
+.title-rule span:last-child{transform:scaleX(-1)}
+.title-quote{color:var(--ink);line-height:1.9;letter-spacing:.07em;font-size:clamp(15px,1.2vw,20px);margin-bottom:22px}
+.title-buttons{width:min(100%,340px)}
+.title-buttons .btn{padding:10px;letter-spacing:.15em}
+.title-buttons .btn-lg{padding:13px}
+#btn-continue:not(.hidden) + #btn-start{background:#102337ed;color:var(--ink);border-color:var(--line);box-shadow:none}
+#btn-continue:not(.hidden) + #btn-start:hover{background:#243c4c;border-color:var(--gold)}
+.btn-grid-3{grid-template-columns:repeat(2,1fr)}
+.btn-grid-3 button:last-child{grid-column:span 2}
+.title-footer{font-size:12px;color:var(--pale)}
+@media(max-height:720px){
+  .title-rule,.title-quote{margin-bottom:10px}
+  .title-buttons .btn{padding:7px}
+  .title-buttons,.btn-grid-3{gap:6px}
+  .title-footer{margin-top:10px}
+}
+#screen-name,#screen-mapselect,#screen-ending{
+  background:linear-gradient(#06111fcc,#06111ff2),url('../assets/moon.png') center/cover;
+  color:var(--ink);
+}
+.page-head h2,.map-card-title,.field-label,.tag,.hud-main-goal,.side-box-title,.quick-slot .qk-n,.quest-main{color:var(--light)}
+.tag-gold,.guide-title,#guide-ledger,.guide-focus small,.eyebrow,.map-badge{color:var(--gold)}
+.map-card,.parchment-card,.side-box,.modal-box {
+  background:var(--panel);border:1px solid var(--line);border-radius:5px;
+  box-shadow:0 8px 25px #01091755;outline:none;
+}
+#clerk-preview,.map-card-preview,#minimap,.name-input-row input,.filter-row select,.guide-select select,#set-guide,.settings-row select{
+  background:var(--night);color:var(--ink);border-color:var(--line);
+}
+.map-card-preview{height:clamp(105px,10vw,195px)}
+.hud-top,.side-panel,.side-help,.map-badge,.stage-banner,.autoplay-bar {
+  background:#0b1928;border-color:var(--line);
+}
+.stage-wrap{background:radial-gradient(ellipse,#1b3547,#050d18)}
+#game-canvas{
+  width:min(calc(100cqw - 24px),calc((100cqh - 24px) * var(--map-ratio,1.5)));
+  height:auto;aspect-ratio:auto;image-rendering:pixelated;outline:none;
+  background:var(--night);box-shadow:0 0 0 2px #806542,0 0 0 6px #0d1924,0 0 0 7px #baa27366,0 8px 42px #000b;
+}
+.quick-slot,.quick-slot.empty{background:var(--night);border-color:var(--line)}
+.quick-slot:hover{background:var(--surface)}
+#guide-card{background:linear-gradient(145deg,#1a3347,#101d2d);color:var(--ink);border-top:2px solid var(--gold)}
+.key-hint,.minimap-legend,.quick-slot .qk-key,.quest-sub,.guide-title small,.guide-tip,.guide-stats,.guide-focus,.guide-steps span,.ending-sub{color:var(--pale)}
+.guide-focus b{color:var(--light)}
+.guide-steps span,.guide-select{border-color:#405668}
+.guide-steps span:last-child{flex-grow:1.32}
+.guide-steps .past{border-color:#6fb599;color:var(--good)}
+.guide-steps .now{border-color:var(--gold);color:var(--gold)}
+.guide-nav,.guide-equip,.guide-context,.tab-btn.active,.btn-auto{background:#f2ce8414;border-color:#f2ce8499;color:var(--gold)}
+.modal-overlay{background:#020917b8}
+#modal-box,#modal-box .modal-head,#modal-box .modal-foot{background:var(--panel);border-color:var(--line)}
+#modal-box .modal-head,#modal-box .modal-foot{background:#152a3c}
+#modal-box h3,#modal-box .dlg-goal-mini,.outfit-card-title,.detail-text,.ach-title,.auto-opt-card b,#screen-ending .reward-pill{color:var(--light)}
+#modal-box .sub,#modal-box .modal-close,.dlg-input-meta,.dlg-status-line,.detail-sub,.drawer-head-line,.outfit-card-body,.deep-locked,.list-item.locked,.ach-card.locked-hidden,.auto-menu-tip,.auto-opt-card span,.fails-mini,.kw-note{color:var(--pale)}
+#modal-box .dlg-avatar-wrap,.wardrobe-preview{background:radial-gradient(#365671,#0a1626);border-color:var(--line)}
+#modal-box .bubble-log,#modal-box .bubble-input,#modal-box .dlg-drawer,.list-pane,.detail-pane,.item-desc-box,.ledger-col,.ach-cat,.help-section{
+  color:var(--ink);background:var(--night);border-color:var(--line);
+}
+#modal-box .bubble-input:focus{border-color:var(--gold)}
+#modal-box .dlg-bubble,#modal-box .dlg-goal-mini,#modal-box .hint-panel,.drawer-item,.list-item,.detail-deep,.bag-card,.outfit-card,.ledger-item,.ach-card,.reward-pill,.auto-opt-card,.auto-opt-card.gold{
+  color:var(--ink);background:var(--surface);border-color:var(--line);
+}
+#modal-box .dlg-bubble.player,.list-item.active,.list-item:hover,.drawer-item:hover,.drawer-item.selected,.ach-card.unlocked,.bag-card:hover,.bag-card.selected{
+  background:#2a4151;border-color:#d5ae64;
+}
+#modal-box .dlg-bubble.pass,#modal-box .done-mini,.outfit-card.worn,.drawer-item.recommended{background:#1b3b39;border-color:#659887;color:var(--good)}
+#modal-box .dlg-bubble.hidden-msg{background:var(--purple-bg);border-color:var(--purple)}
+#modal-box .b-name,.goal-mini-label,.goal-tag,.hint-head-title,.hint-soft-tag,.help-section h4,.auto-opt-card.gold b,.ach-time{color:var(--gold)}
+#modal-box .hint-row,#modal-box .dlg-msg.sys{color:var(--ink)}
+#modal-box .round-pill,#modal-box .shown-chip{background:#243f52}
+#modal-box .dlg-goal-mini{border-left-color:var(--gold)}
+#modal-box .kw{color:#ffb58e}
+#modal-box .kw-item{color:#90e4db}
+#modal-box .drawer-item.recommended{background:#163b39;border-color:#7ac4a5;color:var(--good)}
+#modal-box .drawer-item.selected{background:#4c3f2e;border-color:var(--gold);color:var(--light)}
+#modal-box .drawer-item:hover{background:#294b5b}
+#modal-box .bubble-log,#modal-box .dlg-drawer{width:100%}
+#modal-box .kw-phrase{color:#ffdf83}
+#modal-box .dlg-foot-row .btn{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important;box-shadow:none!important}
+#modal-box .dlg-foot-row .btn:is(.active,:hover,.guide-pulse){background:#344858!important;color:var(--gold)!important;border-color:var(--gold)!important}
+.settings-row,.ledger-col h4{border-color:var(--line)}
+.toast,.toast.info,.banner-container .toast.lore,.game-banner,.game-banner.ach{background:#0b1b2bf5;color:var(--ink);border-color:#c3ab74a8}
