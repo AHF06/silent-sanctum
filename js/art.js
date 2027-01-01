@@ -341,7 +341,7 @@
     const { c, ctx } = canvas(w*T*2, h*T*2);
     ctx.scale(2,2);
     if (SD.mapScenery?.paint(ctx, map, flags)) {
-      if (map.id === 'map2') SD.mapCast?.forestClearing(ctx);
+      if (map.id === 'map2' && !SD.mapScenery.hasPaintedScene(map.id)) SD.mapCast?.forestClearing(ctx);
       return c;
     }
     const cell = (x,y) => {

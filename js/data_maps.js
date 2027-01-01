@@ -26,8 +26,8 @@
     b.rect(1, 2, 10, 8, '.');      // 主大厅与窄道空间
     b.set(5, 0, '.');              // 木门后走廊
     b.set(5, 1, 'D');              // 北侧木门
+    b.rect(2, 2, 2, 8, '#');       // 前庭书柜封住西侧窄巷，只留侧门进出
     b.set(2, 5, 's');              // 西侧侧门（石板解开后开）
-    [2, 3, 4, 6, 7, 8].forEach(y => b.set(2, y, '#')); // 西窄巷两侧封墙，只留侧门进出
     // 大厅地毯
     b.rect(4, 3, 7, 6, 'r');
     // 刻字石板地面（可踩）
@@ -156,7 +156,7 @@
       checkpoints: [{ x: 1, y: 9 }, { x: 5, y: 8 }, { x: 10, y: 3 }],
       fakeWalls: [],
       hiddenZones: [{ id: 'm2', rect: { x1: 13, y1: 9, x2: 14, y2: 10 } }],
-      mainGoalText: '寻找通往圣所深处的道路',
+      mainGoalText: '查清失踪猎人凯尔的去向',
     });
   })();
 
@@ -321,7 +321,7 @@
       checkpoints: [{ x: 10, y: 14 }, { x: 10, y: 8 }, { x: 10, y: 5 }],
       fakeWalls: [],
       hiddenZones: [{ id: 'm4', rect: { x1: 16, y1: 1, x2: 17, y2: 2 } }],
-      mainGoalText: '穿过封冻的圣所',
+      mainGoalText: '听懂守门人的心事，穿过冰湖',
     });
   })();
 
@@ -394,7 +394,7 @@
       checkpoints: [{ x: 11, y: 14 }, { x: 11, y: 9 }, { x: 11, y: 11 }],
       fakeWalls: [],
       hiddenZones: [{ id: 'm5', rect: { x1: 17, y1: 1, x2: 20, y2: 2 } }],
-      mainGoalText: '在祭坛前许下最后的誓言',
+      mainGoalText: '决定缄默之心的去留',
     });
   })();
 

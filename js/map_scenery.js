@@ -10,20 +10,44 @@
     map5: { atlas: 'altar', span: [265, 195, 256, 180], shade: '#130c20', edge: '#b58464', detail: altar },
   };
   const atlases = new Map();
+  const sceneFiles = {
+    map1: 'hall-scene.png',
+    map2: 'woodland-scene.png',
+    map3: 'crypt-scene.png',
+    map4: 'ice-scene.png',
+    map5: 'altar-scene.png',
+  };
+  let forestLog;
   const neighbors = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 
   function ready(id) {
     const theme = themes[id];
     if (!theme) return false;
     if (!atlases.has(id)) {
-      const image = new Image();
-      image.decoding = 'async';
-      const atlas = { textures: null };
+      const atlas = { textures: null, scene: null };
       atlases.set(id, atlas);
-      image.onload = () => { atlas.textures = theme.span.map((span, index) => material(image, index, span)); };
-      image.src = 'assets/map-scenery/' + theme.atlas + '.png';
+      const loadAtlas = () => {
+        const image = new Image();
+        image.decoding = 'async';
+        image.onload = () => { atlas.textures = theme.span.map((span, index) => material(image, index, span)); };
+        image.src = 'assets/map-scenery/' + theme.atlas + '.png';
+      };
+      if (sceneFiles[id]) {
+        const image = new Image();
+        image.decoding = 'async';
+        image.onload = () => { atlas.scene = image; };
+        image.onerror = loadAtlas;
+        image.src = 'assets/map-scenery/' + sceneFiles[id];
+      } else {
+        loadAtlas();
+      }
     }
-    return Boolean(atlases.get(id).textures);
+    const atlas = atlases.get(id);
+    return Boolean(atlas.scene || atlas.textures);
+  }
+
+  function hasPaintedScene(id) {
+    return Boolean(atlases.get(id)?.scene);
   }
 
   function material(image, index, span) {
@@ -76,10 +100,45 @@
     ctx.fill(path);
   }
 
+  function paintCryptWall(ctx, map, image, flags) {
+    if (!flags.fakeWallSeen && !flags.fakeWallOpen) return;
+    const dx = image.naturalWidth / map.w;
+    const dy = image.naturalHeight / map.h;
+    for (const wall of map.fakeWalls) {
+      ctx.save();
+      ctx.translate(wall.x * T, wall.y * T);
+      if (flags.fakeWallOpen) {
+        // Restore the adjoining corridor where the painted wall used to be.
+        ctx.drawImage(image, (wall.x - 1) * dx, (wall.y - 0.21) * dy,
+          dx, dy * 1.43, -2, -10, T + 4, T + 21);
+        for (const [x, y, size] of [[3, 3, 5], [11, 7, 3], [42, 4, 5], [4, 38, 5], [9, 42, 3], [40, 39, 4]]) {
+          const top = [x - size * 0.4, y - size];
+          fillShape(ctx, [[x - size, y], top, [x + size, y], [x, y + size * 0.6]], '#394046');
+          stroke(ctx, [[x - size, y], top, [x + size, y]], '#ada081', 0.9);
+        }
+      } else {
+        const crack = [[25, 0], [22, 10], [27, 15], [19, 26], [25, 30], [18, 39], [20, 47]];
+        stroke(ctx, crack, '#c5b58e', 3.3);
+        stroke(ctx, crack, '#14202c', 2.3);
+        stroke(ctx, [[19, 26], [13, 23], [10, 17]], '#14202c', 1.6);
+        stroke(ctx, [[25, 30], [32, 26], [36, 29]], '#14202c', 1.6);
+      }
+      ctx.restore();
+    }
+  }
+
   function paint(ctx, map, flags) {
     if (!ready(map.id)) return false;
+    const { scene, textures } = atlases.get(map.id);
+    if (scene) {
+      ctx.save();
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(scene, 0, 0, map.w * T, map.h * T);
+      if (map.id === 'map3') paintCryptWall(ctx, map, scene, flags);
+      ctx.restore();
+      return true;
+    }
     const theme = themes[map.id];
-    const textures = atlases.get(map.id).textures;
     const cell = (x, y) => {
       const tile = map.grid[y]?.[x];
       return tile === 'f' && flags.fakeWallOpen ? '.' : tile;
@@ -377,8 +436,133 @@
     ctx.restore();
   }
 
+  const torches = {
+    map1: [[44, 46], [186, 46], [312, 46], [513, 12], [24, 112], [553, 112], [24, 366], [553, 366]],
+    map3: [[24, 252], [216, 112], [454, 112], [840, 183], [694, 287], [936, 347], [264, 384], [838, 486], [506, 535]],
+    map5: [[24, 66], [118, 66], [216, 66], [311, 66], [407, 66], [694, 66], [790, 66], [1032, 66],
+      [24, 137], [24, 280], [24, 424], [24, 568], [24, 711], [1032, 137], [1032, 280], [1032, 424], [1032, 568], [1032, 711]],
+  };
+  let amberLight;
+  let blueLight;
+
+  function lightSprite(color) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 144;
+    glow(canvas.getContext('2d'), 72, 72, 72, color);
+    return canvas;
+  }
+
+  function drawSceneLights(ctx, map, time) {
+    if (!time || !hasPaintedScene(map.id)) return;
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    const flames = torches[map.id];
+    if (flames) {
+      amberLight ??= lightSprite('#ffa538');
+      const size = map.id === 'map3' ? 85 : 58;
+      for (const [x, y] of flames) {
+        ctx.globalAlpha = 0.15 + 0.07 * Math.sin(time * 0.0041 + x) + 0.04 * Math.sin(time * 0.013 + y);
+        ctx.drawImage(amberLight, x - size / 2, y - size / 2, size, size);
+      }
+    }
+    if (map.id === 'map4') {
+      blueLight ??= lightSprite('#78d9ff');
+      for (let i = 0; i < 8; i++) {
+        const x = (i % 2 ? 260 : 708) + 38 * Math.sin(i * 5);
+        const y = 332 + i * 24;
+        ctx.globalAlpha = 0.11 + 0.09 * Math.sin(time * 0.0015 + i * 2);
+        ctx.drawImage(blueLight, x - 34, y - 4, 68, 8);
+      }
+    }
+    if (map.id === 'map5') {
+      blueLight ??= lightSprite('#78d9ff');
+      ctx.globalAlpha = 0.3 + 0.17 * Math.sin(time * 0.0017);
+      ctx.drawImage(blueLight, 487, -30, 130, 130);
+      ctx.fillStyle = '#b3edff';
+      for (let i = 0; i < 18; i++) {
+        const x = (i % 2 ? 10 : 12) * T + 11 + (i * 73) % 27;
+        const y = 165 + (i * 19) % 206;
+        ctx.globalAlpha = 0.25 + 0.24 * Math.sin(time * 0.0019 + 4 * i);
+        ctx.fillRect(x, y, 1.5, 1.5);
+      }
+    }
+    ctx.restore();
+  }
+
+  function forestLogReady() {
+    if (!forestLog) {
+      forestLog = new Image();
+      forestLog.decoding = 'async';
+      forestLog.src = 'assets/map-scenery/forest-fallen-log.png';
+    }
+    return forestLog.complete && forestLog.naturalWidth > 0;
+  }
+
+  function drawForestLog(ctx, map) {
+    const { x, y } = map.logBlockers[0];
+    const width = T * map.logBlockers.length;
+    ctx.save();
+    ctx.translate(x * T + width / 2, y * T + 46);
+    ctx.fillStyle = '#18201180';
+    ctx.beginPath();
+    ctx.ellipse(0, -6, width / 2, 7, 0, 0, 2 * Math.PI);
+    ctx.fill();
+    if (forestLogReady()) {
+      ctx.drawImage(forestLog, -width / 2, -49, width, 49);
+    } else {
+      ctx.fillStyle = '#543820';
+      ctx.fillRect(-42, -28, 84, 23);
+      ctx.fillStyle = '#9b6a42';
+      ctx.fillRect(-42, -25, 84, 6);
+      ctx.fillStyle = '#d9ad6e';
+      ctx.beginPath();
+      ctx.ellipse(42, -16, 5, 11, 0, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawAltarGate(ctx, map, x, y, open) {
+    if (map.id !== 'map5' || !hasPaintedScene(map.id)) return false;
+    ctx.save();
+    ctx.translate(x * T, y * T);
+    const surface = ctx.createLinearGradient(0, 0, open ? T : 0, open ? 0 : T);
+    if (open) {
+      surface.addColorStop(0, '#362931');
+      surface.addColorStop(0.5, '#a57e50');
+      surface.addColorStop(1, '#342b36');
+      ctx.fillStyle = surface;
+      ctx.fillRect(0, 0, T, T);
+      ctx.fillStyle = '#c99f60';
+      ctx.fillRect(3, 0, 4, T);
+      ctx.fillRect(41, 0, 4, T);
+      for (let row = 0; row < T; row += 12) {
+        ctx.fillStyle = '#564744';
+        ctx.fillRect(8, row, 32, 12);
+        stroke(ctx, [[9, row + 1], [39, row + 1]], '#efe0a7', 1.1);
+        stroke(ctx, [[15, row + 5], [20, row + 5], [24, row + 8], [28, row + 5], [33, row + 5]], '#dab678a1', 0.95);
+      }
+    } else {
+      surface.addColorStop(0, '#131321');
+      surface.addColorStop(0.5, '#090e18');
+      surface.addColorStop(1, '#14182c');
+      ctx.fillStyle = surface;
+      ctx.fillRect(0, 0, T, T);
+      ctx.fillStyle = '#8d725a';
+      ctx.fillRect(0, 0, T, 5);
+      ctx.fillRect(0, T - 5, T, 5);
+      glow(ctx, 28, 24, 17, '#5986a746');
+      ctx.fillStyle = '#a7cee89c';
+      for (let i = 0; i < 14; i++) ctx.fillRect((7 + i * 13) % T, 7 + (i * 19) % 34, 1, 1);
+    }
+    ctx.restore();
+    return true;
+  }
+
   function drawChasm(ctx, map, x, y) {
     if (!ready(map.id) || map.index < 3) return false;
+    // The altar's star-filled chasms are already part of the restored painting.
+    if (map.id === 'map5' && hasPaintedScene(map.id)) return true;
     const ice = map.index === 4;
     const rim = ice ? '#9bd4ecb8' : map.index === 5 ? '#ae87a78c' : '#8d949c91';
     const left = map.grid[y]?.[x - 1] === 'X' ? 0 : 4;
@@ -418,7 +602,13 @@
     ctx.fillRect(0, 0, T, T);
     const after = map.grid[y + 1]?.[x] === 'b';
     const before = map.grid[y - 1]?.[x] === 'b';
-    const bank = ctx.createPattern(atlases.get(map.id).textures[3], 'repeat');
+    const texture = atlases.get(map.id).textures?.[3];
+    const bank = texture ? ctx.createPattern(texture, 'repeat') : ctx.createLinearGradient(0, 0, T, 0);
+    if (!texture) {
+      bank.addColorStop(0, '#5e98b8');
+      bank.addColorStop(0.48, '#a0d0e4');
+      bank.addColorStop(1, '#4f83a7');
+    }
     if (frozen) {
       const outline = [[6, 0], [40, 0], [44, 17], [40, 30], [42, T], [7, T], [4, 31], [7, 15]];
       fillShape(ctx, outline, bank);
@@ -440,7 +630,9 @@
     return true;
   }
 
-  SD.mapScenery = { ready, paint, drawChasm, drawIceBridge };
+  SD.mapScenery = {
+    ready, paint, hasPaintedScene, drawSceneLights, forestLogReady, drawForestLog, drawAltarGate, drawChasm, drawIceBridge,
+  };
   window.addEventListener('load', () => {
     for (const id of Object.keys(themes)) ready(id);
   }, { once: true });

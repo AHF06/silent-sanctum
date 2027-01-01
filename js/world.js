@@ -1938,9 +1938,11 @@
         this.groundKey = key;
       }
       ctx.drawImage(this.ground, 0, 0, VW, VH);
+      SD.mapScenery.drawSceneLights(ctx, map, motion ? now : 0);
       if (map.id === 'map2') {
         this.drawForestMist(ctx, now);
         SD.mapCast.forestWildlife(ctx, now, motion);
+        if (!flags.signpost_done) SD.mapScenery.drawForestLog(ctx, map);
       }
       // 详细覆盖层（箭头、石板、门、尖刺、碎桥等）
       for (let y = y0; y <= y1; y++) {
@@ -2077,7 +2079,9 @@
 
       const shade = ctx.createRadialGradient(VW/2, VH/2, VH*.3, VW/2, VH/2, Math.hypot(VW,VH)*.52);
       shade.addColorStop(0,'#180d0800');
-      shade.addColorStop(1,theme === 4 ? '#18263055' : '#180d0860');
+      const edgeShade = SD.mapScenery.hasPaintedScene(map.id) ? '#1c112732' :
+        theme === 4 ? '#18263055' : '#180d0860';
+      shade.addColorStop(1, edgeShade);
       ctx.fillStyle = shade; ctx.fillRect(0,0,VW,VH);
       // 交互提示画在光雾之上，和任务箭头分开摆放。
       const questArrows = this.questStartArrows();
@@ -2123,7 +2127,12 @@
       const doorStates = doors.map(({ x, y }) => !this.isSolidStatic(x, y, true));
       const doorArtReady = doors.every((_, i) => SD.mapCast.doorReady(map, doorStates[i]));
       const forestArtReady = map.id === 'map2' && SD.mapCast.ready('forest');
-      const key = [this.groundKey, ...doorStates, doorArtReady, forestArtReady, !!flags.bridge_fixed, !!flags.m4_ice_bridge_frozen].join(':');
+      const altarGateOpen = map.id === 'map5' && !!(flags.m5_stairs_done || flags.m5_mirrors_done || flags.m5_core_done);
+      const forestRoadClosed = map.id === 'map2' && !flags.signpost_done;
+      const forestLogReady = forestRoadClosed && SD.mapScenery.forestLogReady();
+      const forestHedgeOpen = map.id === 'map2' && !!flags.kid_talked;
+      const key = [this.groundKey, ...doorStates, doorArtReady, forestArtReady, forestRoadClosed, forestLogReady,
+        forestHedgeOpen, !!flags.bridge_fixed, !!flags.m4_ice_bridge_frozen, altarGateOpen].join(':');
       if (this.minimapKey !== key) {
         const tile = 24;
         ctx.canvas.width = map.w * tile;
@@ -2134,9 +2143,10 @@
         map.grid.forEach((row, y) => {
           for (let x = 0; x < map.w; x++) {
             const ch = row[x];
-            if (ch === 'X' || ch === 'b') this.drawSpecialTile(ctx, ch, x, y, 0, 0);
+            if (ch === 'X' || ch === 'b' || ch === 'g' || ch === 'S' || ch === 'u') this.drawSpecialTile(ctx, ch, x, y, 0, 0);
           }
         });
+        if (forestRoadClosed) SD.mapScenery.drawForestLog(ctx, map);
         doors.forEach(({ x, y }, i) => {
           const kind = this.charAt(x, y);
           if (!SD.mapCast.door(ctx, map, kind, x, y, doorStates[i])) {
@@ -2229,6 +2239,7 @@
       }
       if (ch === 'g') {
         const open = d.m5_stairs_done || d.m5_mirrors_done || d.m5_core_done;
+        if (SD.mapScenery.drawAltarGate(ctx, this.map, x, y, open)) return;
         ctx.fillStyle = open ? '#4B3F28' : 'rgba(201,162,39,0.14)';
         ctx.fillRect(px + 2, py + 2, 44, 44);
         ctx.strokeStyle = open ? '#E8C65B' : 'rgba(201,162,39,0.35)'; ctx.lineWidth = 2;
@@ -2265,6 +2276,7 @@
       }
       // 出口本身是场景中的石拱和阶梯，不随任务进度闪烁。
       if (x === this.map.goal.x && y === this.map.goal.y && this.map.index !== 5) {
+        if (this.map.index > 1 && SD.mapScenery.hasPaintedScene(this.map.id)) return;
         if (SD.mapCast?.exit(ctx, this.map, x, y)) return;
         ctx.save();
         ctx.translate(px + 24, py + 34);
